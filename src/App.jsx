@@ -15,6 +15,7 @@ import WelcomeScreen from './components/WelcomeScreen'
 import RegistrationScreen from './components/RegistrationScreen'
 import GameScreen from './components/GameScreen'
 import ResultsScreen from './components/ResultsScreen'
+import InviteScreen from './components/InviteScreen'
 import Leaderboard from './components/Leaderboard'
 import SoundToggle from './components/SoundToggle'
 import AdminModal from './components/AdminModal'
@@ -97,6 +98,7 @@ export default function App() {
     setScreen('welcome')
     setSession(null)
     setResult(null)
+    setPlayerName('')
   }
 
   const handleResetLeaderboard = () => {
@@ -115,6 +117,7 @@ export default function App() {
           questionCount={questions.length}
           onStart={() => goTo('registration')}
           onLeaderboard={() => goTo('leaderboard')}
+          onInvite={() => goTo('invite')}
         />
       )}
 
@@ -142,6 +145,16 @@ export default function App() {
           result={result}
           onPlayAgain={handlePlayAgain}
           onHome={handleHome}
+          onLeaderboard={() => goTo('leaderboard')}
+          onInvite={() => goTo('invite')}
+        />
+      )}
+
+      {screen === 'invite' && (
+        <InviteScreen
+          durationSeconds={GAME_CONFIG.durationSeconds}
+          onBack={handleHome}
+          onStart={() => goTo('registration')}
           onLeaderboard={() => goTo('leaderboard')}
         />
       )}

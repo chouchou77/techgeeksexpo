@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, Check, Flame, RotateCcw, Sparkles, Trophy, X, Zap } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, Check, Flame, QrCode, RotateCcw, Sparkles, Trophy, X, Zap } from 'lucide-react'
 import Confetti from './Confetti'
 import Logo from './Logo'
 import { getMotivationalMessage } from '../utils/scoring'
@@ -56,7 +56,7 @@ function AccuracyRing({ accuracy }) {
   )
 }
 
-export default function ResultsScreen({ result, onPlayAgain, onHome, onLeaderboard }) {
+export default function ResultsScreen({ result, onPlayAgain, onHome, onLeaderboard, onInvite }) {
   const message = getMotivationalMessage(result.correct)
   const avgPace =
     Number.isFinite(result.avgResponseMs) && result.avgResponseMs > 0
@@ -225,11 +225,11 @@ export default function ResultsScreen({ result, onPlayAgain, onHome, onLeaderboa
                 <ArrowRight className="relative z-10 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </button>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={onHome}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-3 text-[9px] font-semibold uppercase tracking-[0.15em] text-white/50 transition hover:border-white/20 hover:text-white"
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.025] px-2 py-3 text-[8px] font-semibold uppercase tracking-[0.12em] text-white/50 transition hover:border-white/20 hover:text-white"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   Home
@@ -237,10 +237,18 @@ export default function ResultsScreen({ result, onPlayAgain, onHome, onLeaderboa
                 <button
                   type="button"
                   onClick={onLeaderboard}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-3 text-[9px] font-semibold uppercase tracking-[0.15em] text-white/50 transition hover:border-neon/25 hover:text-white"
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.025] px-2 py-3 text-[8px] font-semibold uppercase tracking-[0.12em] text-white/50 transition hover:border-neon/25 hover:text-white"
                 >
                   <Trophy className="h-3.5 w-3.5 text-neon/60" />
-                  Leaderboard
+                  Board
+                </button>
+                <button
+                  type="button"
+                  onClick={onInvite}
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.025] px-2 py-3 text-[8px] font-semibold uppercase tracking-[0.12em] text-white/50 transition hover:border-electric/25 hover:text-white"
+                >
+                  <QrCode className="h-3.5 w-3.5 text-electric/60" />
+                  Invite
                 </button>
               </div>
             </div>

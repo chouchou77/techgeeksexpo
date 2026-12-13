@@ -164,7 +164,15 @@ export default function Leaderboard({ entries, onBack }) {
           </div>
         ) : (
           <>
-            <div className="mt-10 grid gap-3 md:grid-cols-3">
+            <div
+              className={`mx-auto mt-10 grid w-full gap-3 ${
+                topThree.length === 1
+                  ? 'max-w-sm grid-cols-1'
+                  : topThree.length === 2
+                    ? 'max-w-2xl sm:grid-cols-2'
+                    : 'md:grid-cols-3'
+              }`}
+            >
               {topThree.map((entry, index) => (
                 <PodiumCard key={entry.id} entry={entry} rank={index + 1} />
               ))}
@@ -177,7 +185,7 @@ export default function Leaderboard({ entries, onBack }) {
                   <span>Challenger</span>
                   <span>Score</span>
                   <span>Correct</span>
-                  <span className="text-right">Attempted</span>
+                  <span className="text-right">Date / time</span>
                 </div>
                 <div className="divide-y divide-white/[0.035] p-1.5">
                   {rest.map((entry, index) => (

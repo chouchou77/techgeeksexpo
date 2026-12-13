@@ -1,4 +1,4 @@
-import { ArrowRight, Clock3, Cpu, Play, ShieldCheck, Sparkles, Target, Trophy, Zap } from 'lucide-react'
+import { ArrowRight, Clock3, Cpu, Play, QrCode, ShieldCheck, Sparkles, Target, Trophy, Zap } from 'lucide-react'
 import Logo from './Logo'
 import LeaderboardPreview from './LeaderboardPreview'
 
@@ -8,7 +8,14 @@ const stats = [
   { icon: Cpu, value: '60', label: 'questions', accent: 'text-violet' },
 ]
 
-export default function WelcomeScreen({ entries, onStart, onLeaderboard, durationSeconds, questionCount }) {
+export default function WelcomeScreen({
+  entries,
+  onStart,
+  onLeaderboard,
+  onInvite,
+  durationSeconds,
+  questionCount,
+}) {
   return (
     <div className="screen-enter relative z-10 mx-auto flex min-h-screen w-full max-w-7xl flex-col px-5 py-5 sm:px-8 sm:py-7 lg:px-10">
       <header className="flex items-center justify-between gap-4">
@@ -27,12 +34,23 @@ export default function WelcomeScreen({ entries, onStart, onLeaderboard, duratio
 
           <button
             type="button"
+            onClick={onInvite}
+            aria-label="Open challenge invitation"
+            className="group flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.025] px-3.5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55 transition hover:border-electric/30 hover:bg-electric/[0.04] hover:text-white sm:px-4"
+          >
+            <QrCode className="h-3.5 w-3.5 text-electric/75" />
+            <span className="hidden sm:inline">Invite</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onLeaderboard}
-            className="group flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.025] px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55 transition hover:border-neon/30 hover:bg-neon/[0.04] hover:text-white"
+            aria-label="Open leaderboard"
+            className="group flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.025] px-3.5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55 transition hover:border-neon/30 hover:bg-neon/[0.04] hover:text-white sm:px-4"
           >
             <Trophy className="h-3.5 w-3.5 text-neon/70" />
-            Leaderboard
-            <ArrowRight className="h-3 w-3 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-60" />
+            <span className="hidden sm:inline">Leaderboard</span>
+            <ArrowRight className="hidden h-3 w-3 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-60 sm:block" />
           </button>
         </div>
       </header>
