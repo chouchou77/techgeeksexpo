@@ -1,0 +1,26 @@
+{
+  "name": "techgeeks-speed-challenge",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "TechGeeks Speed Challenge \u2014 an offline technology quiz game for university club exhibitions.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@fontsource/cairo": "5.3.1",
+    "@fontsource/space-grotesk": "5.3.1",
+    "lucide-react": "0.542.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.7.0",
+    "autoprefixer": "10.5.5",
+    "postcss": "8.5.6",
+    "tailwindcss": "3.4.19",
+    "vite": "6.4.6"
+  }
+}
