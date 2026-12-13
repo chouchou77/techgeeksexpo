@@ -2,8 +2,7 @@
  * TechGeeks Speed Challenge — event configuration
  * ------------------------------------------------
  * Change the values below before the exhibition.
- * Without VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY, everything stays on
- * this laptop. With them, results are also written to the shared cloud board.
+ * The application never sends data anywhere; everything stays on this laptop.
  */
 
 const envDuration = Number(import.meta.env.VITE_GAME_DURATION_SECONDS)

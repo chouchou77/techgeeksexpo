@@ -1,24 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { GAME_CONFIG } from './config'
 import { questions } from './data/questions'
 import {
-  addPendingResult,
   loadLeaderboard,
-  loadPendingResults,
   loadSoundPreference,
-  mergeLeaderboardEntries,
-  removePendingResult,
   resetLeaderboard,
   saveGameResult,
-  saveLeaderboard,
   saveSoundPreference,
 } from './utils/storage'
-import {
-  SHARED_LEADERBOARD_ENABLED,
-  fetchSharedLeaderboard,
-  resetSharedLeaderboard,
-  saveSharedResult,
-} from './services/sharedLeaderboard'
 import { createQuizSession } from './utils/shuffle'
 import { playSound } from './utils/sound'
 import Background from './components/Background'
@@ -41,78 +30,9 @@ export default function App() {
   const [playerName, setPlayerName] = useState('')
   const [session, setSession] = useState(null)
   const [result, setResult] = useState(null)
-  const [leaderboard, setLeaderboard] = useState(() =>
-    SHARED_LEADERBOARD_ENABLED
-      ? mergeLeaderboardEntries(loadLeaderboard(), loadPendingResults())
-      : loadLeaderboard(),
-  )
-  const [leaderboardSource, setLeaderboardSource] = useState(
-    SHARED_LEADERBOARD_ENABLED ? 'syncing' : 'local',
-  )
+  const [leaderboard, setLeaderboard] = useState(() => loadLeaderboard())
   const [soundEnabled, setSoundEnabled] = useState(() => loadSoundPreference())
   const [adminOpen, setAdminOpen] = useState(false)
-  const syncInFlight = useRef(false)
-
-  const refreshSharedLeaderboard = useCallback(async () => {
-    if (!SHARED_LEADERBOARD_ENABLED || syncInFlight.current) return
-    syncInFlight.current = true
-
-    try {
-      const pending = loadPendingResults()
-      for (const entry of pending) {
-        try {
-          await saveSharedResult(entry)
-          removePendingResult(entry.id)
-        } catch {
-          break
-        }
-      }
-
-      const remoteEntries = await fetchSharedLeaderboard()
-      saveLeaderboard(remoteEntries)
-
-      const remaining = loadPendingResults()
-      setLeaderboard(mergeLeaderboardEntries(remoteEntries, remaining))
-      setLeaderboardSource(remaining.length > 0 ? 'cache' : 'cloud')
-    } finally {
-      syncInFlight.current = false
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!SHARED_LEADERBOARD_ENABLED) return undefined
-
-    let cancelled = false
-
-    const sync = async () => {
-      try {
-        await refreshSharedLeaderboard()
-      } catch {
-        if (cancelled) return
-        setLeaderboardSource((current) =>
-          current === 'syncing' || current === 'cloud' ? 'cache' : current,
-        )
-      }
-    }
-
-    sync()
-
-    const interval = window.setInterval(sync, 20000)
-    const handleOnline = () => sync()
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') sync()
-    }
-
-    window.addEventListener('online', handleOnline)
-    document.addEventListener('visibilitychange', handleVisibility)
-
-    return () => {
-      cancelled = true
-      window.clearInterval(interval)
-      window.removeEventListener('online', handleOnline)
-      document.removeEventListener('visibilitychange', handleVisibility)
-    }
-  }, [refreshSharedLeaderboard])
 
   useEffect(() => {
     const handleAdminShortcut = (event) => {
@@ -164,22 +84,8 @@ export default function App() {
       setResult(gameResult)
       setLeaderboard(updated)
       setScreen('results')
-
-      if (SHARED_LEADERBOARD_ENABLED) {
-        addPendingResult(gameResult)
-        setLeaderboardSource('cache')
-
-        saveSharedResult(gameResult)
-          .then(() => {
-            removePendingResult(gameResult.id)
-            return refreshSharedLeaderboard()
-          })
-          .catch(() => {
-            setLeaderboardSource('cache')
-          })
-      }
     },
-    [refreshSharedLeaderboard, soundEnabled],
+    [soundEnabled],
   )
 
   const handlePlayAgain = () => {
@@ -195,19 +101,10 @@ export default function App() {
     setPlayerName('')
   }
 
-  const handleResetLeaderboard = useCallback(
-    async (pin) => {
-      if (SHARED_LEADERBOARD_ENABLED) {
-        await resetSharedLeaderboard(pin)
-      }
-      resetLeaderboard()
-      setLeaderboard([])
-      setLeaderboardSource(
-        SHARED_LEADERBOARD_ENABLED ? 'cloud' : 'local',
-      )
-    },
-    [],
-  )
+  const handleResetLeaderboard = () => {
+    resetLeaderboard()
+    setLeaderboard([])
+  }
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-ink text-white">
@@ -263,11 +160,7 @@ export default function App() {
       )}
 
       {screen === 'leaderboard' && (
-        <Leaderboard
-          entries={leaderboard}
-          source={leaderboardSource}
-          onBack={() => goTo('welcome')}
-        />
+        <Leaderboard entries={leaderboard} onBack={() => goTo('welcome')} />
       )}
 
       <SoundToggle enabled={soundEnabled} onToggle={handleToggleSound} />
@@ -277,8 +170,6 @@ export default function App() {
         onClose={() => setAdminOpen(false)}
         onReset={handleResetLeaderboard}
         entryCount={leaderboard.length}
-        shared={SHARED_LEADERBOARD_ENABLED}
-        source={leaderboardSource}
       />
     </div>
   )
