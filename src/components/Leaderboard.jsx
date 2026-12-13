@@ -115,9 +115,29 @@ function TableRow({ entry, rank }) {
   )
 }
 
-export default function Leaderboard({ entries, onBack }) {
+const sourceLabels = {
+  cloud: {
+    count: 'across all devices',
+    badge: 'Shared leaderboard · live',
+  },
+  cache: {
+    count: 'from the shared board cache',
+    badge: 'Shared board · reconnecting',
+  },
+  syncing: {
+    count: 'loading the shared board',
+    badge: 'Syncing shared leaderboard',
+  },
+  local: {
+    count: 'on this device',
+    badge: 'Stored locally · offline ready',
+  },
+}
+
+export default function Leaderboard({ entries, source = 'local', onBack }) {
   const topThree = entries.slice(0, 3)
   const rest = entries.slice(3, 10)
+  const sourceLabel = sourceLabels[source] || sourceLabels.local
 
   return (
     <div className="screen-enter relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-5 py-6 sm:px-8 lg:px-10">
@@ -196,10 +216,21 @@ export default function Leaderboard({ entries, onBack }) {
             )}
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[9px] uppercase tracking-[0.16em] text-white/22">
-              <span>{entries.length} saved attempt{entries.length === 1 ? '' : 's'} on this device</span>
+              <span>
+                {entries.length} saved attempt{entries.length === 1 ? '' : 's'}{' '}
+                {sourceLabel.count}
+              </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-neon/50" />
-                Stored locally · offline ready
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    source === 'cloud'
+                      ? 'bg-neon/70'
+                      : source === 'cache' || source === 'syncing'
+                        ? 'bg-amber-300/70'
+                        : 'bg-neon/50'
+                  }`}
+                />
+                {sourceLabel.badge}
               </span>
             </div>
           </>

@@ -2,12 +2,21 @@ import { useEffect, useState } from 'react'
 import { KeyRound, LockKeyhole, RotateCcw, ShieldAlert, X } from 'lucide-react'
 import { GAME_CONFIG } from '../config'
 
-export default function AdminModal({ open, onClose, onReset, entryCount }) {
+export default function AdminModal({
+  open,
+  onClose,
+  onReset,
+  entryCount,
+  shared = false,
+  source = 'local',
+}) {
   const [pin, setPin] = useState('')
   const [unlocked, setUnlocked] = useState(false)
   const [error, setError] = useState('')
   const [confirming, setConfirming] = useState(false)
   const [resetDone, setResetDone] = useState(false)
+  const [resetting, setResetting] = useState(false)
+  const [resetError, setResetError] = useState('')
 
   useEffect(() => {
     if (!open) {
@@ -16,6 +25,8 @@ export default function AdminModal({ open, onClose, onReset, entryCount }) {
       setError('')
       setConfirming(false)
       setResetDone(false)
+      setResetting(false)
+      setResetError('')
     }
   }, [open])
 
@@ -43,15 +54,38 @@ export default function AdminModal({ open, onClose, onReset, entryCount }) {
     }
   }
 
-  const handleReset = () => {
+  const storageLabel = !shared
+    ? 'This device only'
+    : source === 'cloud'
+      ? 'Shared · synced'
+      : source === 'cache'
+        ? 'Shared · offline cache'
+        : 'Shared · syncing'
+
+  const handleReset = async () => {
     if (!confirming) {
       setConfirming(true)
+      setResetError('')
       return
     }
 
-    onReset()
-    setResetDone(true)
-    setConfirming(false)
+    setResetting(true)
+    setResetError('')
+
+    try {
+      await onReset(pin)
+      setResetDone(true)
+    } catch (resetFailure) {
+      const message = String(resetFailure?.message || '')
+      setResetError(
+        /invalid|pin/i.test(message)
+          ? 'The shared leaderboard rejected the PIN. No scores were deleted.'
+          : 'Could not clear the shared leaderboard. Check the connection and try again.',
+      )
+    } finally {
+      setResetting(false)
+      setConfirming(false)
+    }
   }
 
   return (
@@ -137,7 +171,7 @@ export default function AdminModal({ open, onClose, onReset, entryCount }) {
               <div className="mt-2 flex items-center justify-between border-t border-white/[0.05] pt-2">
                 <span className="text-[11px] text-white/35">Storage</span>
                 <span className="font-display text-[9px] uppercase tracking-[0.15em] text-neon/60">
-                  This device only
+                  {storageLabel}
                 </span>
               </div>
             </div>
@@ -149,21 +183,28 @@ export default function AdminModal({ open, onClose, onReset, entryCount }) {
             ) : (
               <>
                 <p className="mt-4 text-[11px] leading-relaxed text-white/30">
-                  Clearing the leaderboard permanently deletes every saved attempt on this laptop.
+                  {shared
+                    ? 'Clearing the leaderboard permanently deletes every saved attempt for every device using the shared board.'
+                    : 'Clearing the leaderboard permanently deletes every saved attempt on this laptop.'}
                 </p>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl border px-5 py-3.5 text-[10px] font-bold uppercase tracking-[0.18em] transition ${
+                  disabled={resetting}
+                  className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl border px-5 py-3.5 text-[10px] font-bold uppercase tracking-[0.18em] transition disabled:cursor-wait disabled:opacity-60 ${
                     confirming
                       ? 'border-rose-400/50 bg-rose-400/10 text-rose-200 hover:bg-rose-400/15'
                       : 'border-rose-400/20 bg-rose-400/[0.045] text-rose-300/80 hover:border-rose-400/40 hover:text-rose-200'
                   }`}
                 >
-                  <RotateCcw className="h-4 w-4" />
-                  {confirming ? 'Confirm permanent reset' : 'Reset all scores'}
+                  <RotateCcw className={`h-4 w-4 ${resetting ? 'animate-spin' : ''}`} />
+                  {resetting
+                    ? 'Clearing scores...'
+                    : confirming
+                      ? 'Confirm permanent reset'
+                      : 'Reset all scores'}
                 </button>
-                {confirming && (
+                {confirming && !resetting && (
                   <button
                     type="button"
                     onClick={() => setConfirming(false)}
@@ -171,6 +212,11 @@ export default function AdminModal({ open, onClose, onReset, entryCount }) {
                   >
                     Cancel
                   </button>
+                )}
+                {resetError && (
+                  <p className="mt-3 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] px-3 py-2.5 text-[11px] leading-relaxed text-rose-200/80">
+                    {resetError}
+                  </p>
                 )}
               </>
             )}

@@ -3,6 +3,7 @@ import { sortLeaderboard } from './scoring'
 
 export const STORAGE_KEYS = {
   leaderboard: 'techgeeks.leaderboard.v1',
+  pending: 'techgeeks.pending.v1',
   sound: 'techgeeks.sound.v1',
 }
 
@@ -23,11 +24,11 @@ function isValidEntry(entry) {
   )
 }
 
-export function loadLeaderboard() {
+function readEntries(key) {
   if (!isBrowser()) return []
 
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEYS.leaderboard)
+    const raw = window.localStorage.getItem(key)
     if (!raw) return []
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
@@ -35,6 +36,60 @@ export function loadLeaderboard() {
   } catch {
     return []
   }
+}
+
+function writeEntries(key, entries) {
+  if (!isBrowser()) return
+  try {
+    window.localStorage.setItem(
+      key,
+      JSON.stringify(entries.filter(isValidEntry)),
+    )
+  } catch {
+    // Storage can be unavailable in private browsing; gameplay continues.
+  }
+}
+
+export function loadLeaderboard() {
+  return readEntries(STORAGE_KEYS.leaderboard)
+}
+
+export function loadPendingResults() {
+  return readEntries(STORAGE_KEYS.pending)
+}
+
+export function addPendingResult(result) {
+  const entries = [
+    ...loadPendingResults().filter((entry) => entry.id !== result.id),
+    result,
+  ]
+  writeEntries(STORAGE_KEYS.pending, entries)
+  return sortLeaderboard(entries)
+}
+
+export function removePendingResult(id) {
+  if (!isBrowser()) return
+  const entries = loadPendingResults().filter((entry) => entry.id !== id)
+  writeEntries(STORAGE_KEYS.pending, entries)
+}
+
+export function clearPendingResults() {
+  if (!isBrowser()) return
+  try {
+    window.localStorage.removeItem(STORAGE_KEYS.pending)
+  } catch {
+    // Nothing else to do if storage is unavailable.
+  }
+}
+
+export function mergeLeaderboardEntries(...lists) {
+  const byId = new Map()
+  for (const list of lists) {
+    for (const entry of list) {
+      if (isValidEntry(entry)) byId.set(entry.id, entry)
+    }
+  }
+  return sortLeaderboard([...byId.values()])
 }
 
 export function saveLeaderboard(entries) {
@@ -59,6 +114,7 @@ export function resetLeaderboard() {
   if (!isBrowser()) return
   try {
     window.localStorage.removeItem(STORAGE_KEYS.leaderboard)
+    window.localStorage.removeItem(STORAGE_KEYS.pending)
   } catch {
     // Nothing else to do if storage is unavailable.
   }
